@@ -1,5 +1,6 @@
 package com.mypoly.sharedofficebooking;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -39,6 +40,8 @@ public class RequestBookingActivity extends AppCompatActivity {
 
         btnSubmitRequest.setOnClickListener(v -> {
             Toast.makeText(this, "Booking request submitted (Pending Approval)", Toast.LENGTH_LONG).show();
+            Intent intent = new Intent(RequestBookingActivity.this, MyBookingsActivity.class);
+            startActivity(intent);
             finish();
         });
     }

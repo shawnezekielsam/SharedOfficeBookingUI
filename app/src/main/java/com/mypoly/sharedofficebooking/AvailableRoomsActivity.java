@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -38,8 +37,10 @@ public class AvailableRoomsActivity extends AppCompatActivity {
         btnBookRoom5.setOnClickListener(v -> openRequestBooking("Meeting Room 5", "10 Pax"));
         btnBookSeminar1.setOnClickListener(v -> openRequestBooking("Seminar Room 1", "35 Pax"));
 
-        btnMyBookings.setOnClickListener(v ->
-                Toast.makeText(this, "My Bookings screen coming in next commit", Toast.LENGTH_SHORT).show());
+        btnMyBookings.setOnClickListener(v -> {
+            Intent intent = new Intent(AvailableRoomsActivity.this, MyBookingsActivity.class);
+            startActivity(intent);
+        });
     }
 
     private void showDateAndTimePicker() {
