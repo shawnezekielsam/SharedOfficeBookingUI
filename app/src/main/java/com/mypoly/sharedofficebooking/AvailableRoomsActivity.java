@@ -1,6 +1,7 @@
 package com.mypoly.sharedofficebooking;
 
 import android.app.DatePickerDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -33,9 +34,9 @@ public class AvailableRoomsActivity extends AppCompatActivity {
 
         btnLogout.setOnClickListener(v -> DialogHelper.showLogoutConfirmation(this));
 
-        btnBookRoom3.setOnClickListener(v -> showTempToast("Meeting Room 3"));
-        btnBookRoom5.setOnClickListener(v -> showTempToast("Meeting Room 5"));
-        btnBookSeminar1.setOnClickListener(v -> showTempToast("Seminar Room 1"));
+        btnBookRoom3.setOnClickListener(v -> openRequestBooking("Meeting Room 3", "7 Pax"));
+        btnBookRoom5.setOnClickListener(v -> openRequestBooking("Meeting Room 5", "10 Pax"));
+        btnBookSeminar1.setOnClickListener(v -> openRequestBooking("Seminar Room 1", "35 Pax"));
 
         btnMyBookings.setOnClickListener(v ->
                 Toast.makeText(this, "My Bookings screen coming in next commit", Toast.LENGTH_SHORT).show());
@@ -60,7 +61,12 @@ public class AvailableRoomsActivity extends AppCompatActivity {
         datePicker.show();
     }
 
-    private void showTempToast(String roomName) {
-        Toast.makeText(this, "Selected " + roomName + " (" + selectedDate + ")", Toast.LENGTH_SHORT).show();
+    private void openRequestBooking(String roomName, String roomCapacity) {
+        Intent intent = new Intent(this, RequestBookingActivity.class);
+        intent.putExtra("ROOM_NAME", roomName);
+        intent.putExtra("ROOM_CAPACITY", roomCapacity);
+        intent.putExtra("BOOKING_DATE", selectedDate);
+        intent.putExtra("BOOKING_TIME", selectedTime);
+        startActivity(intent);
     }
 }
