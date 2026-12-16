@@ -1,26 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="@color/white">
+    android:background="#FFFFFF"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:gravity="center_horizontal"
-        android:padding="28dp">
+        android:orientation="vertical"
+        android:padding="24dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="SHARED WORKSPACE PORTAL"
-            android:textColor="@color/muted_text"
-            android:textSize="12sp"
             android:letterSpacing="0.1"
+            android:text="SHARED WORKSPACE PORTAL"
+            android:textColor="#555555"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -29,81 +28,84 @@
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:text="Shared Space\nBooking"
-            android:textColor="@color/primary_blue"
+            android:textColor="#1D4ED8"
             android:textSize="32sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
             android:layout_marginBottom="32dp"
-            android:text="Employee Login — Log in below"
-            android:textColor="@color/muted_text"
-            android:textSize="15sp" />
+            android:text="Staff Login (Manager &amp; Employee)"
+            android:textColor="#666666"
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Staff Email"
-            android:textColor="@color/dark_text"
-            android:textSize="15sp"
+            android:layout_marginBottom="6dp"
+            android:text="Staff Email or Username"
+            android:textColor="#333333"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <EditText
-            android:id="@+id/etEmail"
+            android:id="@+id/etStaffEmail"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="20dp"
-            android:background="@color/light_grey_input"
-            android:hint="samuelraj1234@gmail.com"
+            android:layout_height="50dp"
+            android:layout_marginBottom="16dp"
+            android:background="@android:drawable/edit_text"
+            android:hint="e.g. samuelraj1234@gmail.com"
             android:inputType="textEmailAddress"
-            android:paddingHorizontal="14dp"
-            android:textColor="@color/dark_text"
+            android:paddingHorizontal="12dp"
             android:textSize="15sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
             android:text="Password"
-            android:textColor="@color/dark_text"
-            android:textSize="15sp"
+            android:textColor="#333333"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <EditText
             android:id="@+id/etPassword"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="6dp"
+            android:layout_height="50dp"
             android:layout_marginBottom="16dp"
-            android:background="@color/light_grey_input"
+            android:background="@android:drawable/edit_text"
             android:hint="Enter password"
             android:inputType="textPassword"
-            android:paddingHorizontal="14dp"
-            android:textColor="@color/dark_text"
+            android:paddingHorizontal="12dp"
             android:textSize="15sp" />
 
         <TextView
             android:id="@+id/tvLoginError"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
+            android:layout_marginBottom="16dp"
             android:gravity="center"
-            android:text="Invalid Login: Please enter your staff email and password."
-            android:textColor="@color/status_red"
+            android:textColor="#DC2626"
             android:textSize="14sp"
-            android:textStyle="bold"
-            android:visibility="invisible" />
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/progressLogin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:visibility="gone" />
 
         <Button
-            android:id="@+id/btnLogin"
+            android:id="@+id/btnLogIn"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:backgroundTint="@color/primary_blue"
+            android:layout_height="52dp"
+            android:backgroundTint="#1D4ED8"
             android:text="Log In"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold" />
 
