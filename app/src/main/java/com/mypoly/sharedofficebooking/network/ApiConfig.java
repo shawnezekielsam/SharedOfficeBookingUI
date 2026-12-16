@@ -5,7 +5,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 public final class ApiConfig {
-    public static final String BASE_URL = "http://10.240.72.69/comp2000/coursework";
+    public static final String BASE_URL = "http://10.240.72.28/comp2000/coursework";
     public static final String STUDENT_ID = "BSCS2609166";
     public static final int CONNECT_TIMEOUT_MS = 10000;
     public static final int READ_TIMEOUT_MS = 10000;
