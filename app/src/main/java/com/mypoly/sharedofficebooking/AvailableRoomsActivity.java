@@ -1,73 +1,126 @@
 package com.mypoly.sharedofficebooking;
 
-import android.app.DatePickerDialog;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.mypoly.sharedofficebooking.adapter.RoomAdapter;
+import com.mypoly.sharedofficebooking.auth.RoleGuard;
+import com.mypoly.sharedofficebooking.auth.SessionManager;
+import com.mypoly.sharedofficebooking.data.BookingDatabaseHelper;
+import com.mypoly.sharedofficebooking.data.BookingRepository;
+import com.mypoly.sharedofficebooking.data.BookingValidator;
+import com.mypoly.sharedofficebooking.data.OperationResult;
+import com.mypoly.sharedofficebooking.model.Room;
+import com.mypoly.sharedofficebooking.model.UserRole;
+import com.mypoly.sharedofficebooking.network.AppExecutors;
+
+import java.util.List;
 
 public class AvailableRoomsActivity extends AppCompatActivity {
+    public static final String EXTRA_ROOM_ID = "extra_room_id";
+    public static final String EXTRA_ROOM_NAME = "extra_room_name";
+    public static final String EXTRA_ROOM_CAPACITY = "extra_room_capacity";
+    public static final String EXTRA_BOOKING_DATE = "extra_booking_date";
+    public static final String EXTRA_TIME_SLOT = "extra_time_slot";
 
-    private String selectedDate = "15 December 2026";
-    private String selectedTime = "9AM–10AM";
-    private TextView tvSelectedSlot;
+    private TextView tvSelectedSlotBanner;
+    private TextView tvEmptyRooms;
+    private RoomAdapter roomAdapter;
+
+    private SessionManager sessionManager;
+    private BookingRepository bookingRepository;
+    private AppExecutors executors;
+
+    private String selectedDate;
+    private String selectedTimeSlot;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!RoleGuard.enforceRole(this, UserRole.EMPLOYEE)) {
+            return;
+        }
+
         setContentView(R.layout.activity_available_rooms);
 
-        tvSelectedSlot = findViewById(R.id.tvSelectedSlot);
-        LinearLayout btnSelectDateTime = findViewById(R.id.btnSelectDateTime);
-        Button btnLogout = findViewById(R.id.btnLogout);
-        Button btnBookRoom3 = findViewById(R.id.btnBookRoom3);
-        Button btnBookRoom5 = findViewById(R.id.btnBookRoom5);
-        Button btnBookSeminar1 = findViewById(R.id.btnBookSeminar1);
+        sessionManager = new SessionManager(this);
+        bookingRepository = new BookingRepository(BookingDatabaseHelper.getInstance(this));
+        executors = AppExecutors.getInstance();
+
+        selectedDate = sessionManager.getSelectedDate(DialogHelper.getTodayFormatted());
+        selectedTimeSlot = sessionManager.getSelectedTimeSlot(BookingValidator.STANDARD_TIME_SLOTS[0]);
+
+        tvSelectedSlotBanner = findViewById(R.id.tvSelectedSlotBanner);
+        tvEmptyRooms = findViewById(R.id.tvEmptyRooms);
+        View layoutDateTimeSelector = findViewById(R.id.layoutDateTimeSelector);
+        Button btnLogOut = findViewById(R.id.btnLogOut);
         Button btnMyBookings = findViewById(R.id.btnMyBookings);
+        RecyclerView rvAvailableRooms = findViewById(R.id.rvAvailableRooms);
 
-        btnSelectDateTime.setOnClickListener(v -> showDateAndTimePicker());
+        int spanCount = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 3 : 2;
+        rvAvailableRooms.setLayoutManager(new GridLayoutManager(this, spanCount));
+        roomAdapter = new RoomAdapter(false, this::openRequestBookingScreen);
+        rvAvailableRooms.setAdapter(roomAdapter);
 
-        btnLogout.setOnClickListener(v -> DialogHelper.showLogoutConfirmation(this));
+        layoutDateTimeSelector.setOnClickListener(v ->
+                DialogHelper.showDateTimePicker(this, (date, slot) -> {
+                    selectedDate = date;
+                    selectedTimeSlot = slot;
+                    sessionManager.saveSelectedSlot(date, slot);
+                    loadAvailableRooms();
+                }));
 
-        btnBookRoom3.setOnClickListener(v -> openRequestBooking("Meeting Room 3", "7 Pax"));
-        btnBookRoom5.setOnClickListener(v -> openRequestBooking("Meeting Room 5", "10 Pax"));
-        btnBookSeminar1.setOnClickListener(v -> openRequestBooking("Seminar Room 1", "35 Pax"));
+        btnLogOut.setOnClickListener(v -> DialogHelper.showLogoutConfirmation(this));
+        btnMyBookings.setOnClickListener(v ->
+                startActivity(new Intent(this, MyBookingsActivity.class)));
 
-        btnMyBookings.setOnClickListener(v -> {
-            Intent intent = new Intent(AvailableRoomsActivity.this, MyBookingsActivity.class);
-            startActivity(intent);
+        loadAvailableRooms();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (bookingRepository != null) {
+            loadAvailableRooms();
+        }
+    }
+
+    private void loadAvailableRooms() {
+        tvSelectedSlotBanner.setText("Showing results for: " + selectedDate + " [" + selectedTimeSlot + "]");
+        executors.diskIO().execute(() -> {
+            OperationResult<List<Room>> result = bookingRepository.getRoomsForRole(
+                    UserRole.EMPLOYEE, selectedDate, selectedTimeSlot);
+            executors.mainThread().execute(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (result.isSuccess() && result.getData() != null) {
+                    List<Room> rooms = result.getData();
+                    roomAdapter.submitList(rooms);
+                    tvEmptyRooms.setVisibility(rooms.isEmpty() ? View.VISIBLE : View.GONE);
+                } else {
+                    Toast.makeText(this, result.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            });
         });
     }
 
-    private void showDateAndTimePicker() {
-        String[] months = {"January", "February", "March", "April", "May", "June",
-                "July", "August", "September", "October", "November", "December"};
-        String[] timeSlots = {"9AM–10AM", "10AM–11AM", "11AM–12PM", "2PM–3PM", "3PM–4PM"};
-
-        DatePickerDialog datePicker = new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
-            selectedDate = dayOfMonth + " " + months[month] + " " + year;
-
-            new AlertDialog.Builder(this)
-                    .setTitle("Select Time Slot")
-                    .setItems(timeSlots, (dialog, which) -> {
-                        selectedTime = timeSlots[which];
-                        tvSelectedSlot.setText("Showing results for: " + selectedDate + " [" + selectedTime + "]");
-                    })
-                    .show();
-        }, 2026, 11, 15);
-        datePicker.show();
-    }
-
-    private void openRequestBooking(String roomName, String roomCapacity) {
+    private void openRequestBookingScreen(Room room) {
         Intent intent = new Intent(this, RequestBookingActivity.class);
-        intent.putExtra("ROOM_NAME", roomName);
-        intent.putExtra("ROOM_CAPACITY", roomCapacity);
-        intent.putExtra("BOOKING_DATE", selectedDate);
-        intent.putExtra("BOOKING_TIME", selectedTime);
+        intent.putExtra(EXTRA_ROOM_ID, room.getRoomId());
+        intent.putExtra(EXTRA_ROOM_NAME, room.getRoomName());
+        intent.putExtra(EXTRA_ROOM_CAPACITY, room.getCapacity());
+        intent.putExtra(EXTRA_BOOKING_DATE, selectedDate);
+        intent.putExtra(EXTRA_TIME_SLOT, selectedTimeSlot);
         startActivity(intent);
     }
 }

@@ -71,7 +71,9 @@ public final class UserJsonParser {
     }
 
     private static User parseUserObject(JSONObject obj) {
+        String id = obj.optString("_id", obj.optString("id", ""));
         return new User(
+                id,
                 obj.optString("username", ""),
                 obj.optString("password", ""),
                 obj.optString("firstname", ""),

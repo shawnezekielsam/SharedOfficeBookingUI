@@ -1,6 +1,7 @@
 package com.mypoly.sharedofficebooking.model;
 
 public class User {
+    private final String id;
     private final String username;
     private final String password;
     private final String firstname;
@@ -11,6 +12,12 @@ public class User {
 
     public User(String username, String password, String firstname, String lastname,
                 String email, String contact, String usertype) {
+        this("", username, password, firstname, lastname, email, contact, usertype);
+    }
+
+    public User(String id, String username, String password, String firstname, String lastname,
+                String email, String contact, String usertype) {
+        this.id = id != null ? id.trim() : "";
         this.username = username != null ? username.trim() : "";
         this.password = password != null ? password : "";
         this.firstname = firstname != null ? firstname.trim() : "";
@@ -18,6 +25,10 @@ public class User {
         this.email = email != null ? email.trim() : "";
         this.contact = contact != null ? contact.trim() : "";
         this.usertype = usertype != null ? usertype.trim().toLowerCase() : "employee";
+    }
+
+    public String getId() {
+        return id;
     }
 
     public String getUsername() {
